@@ -90,11 +90,13 @@ def extract_resume_text(request):
         )
 
     try:
-        reader = PdfReader(resume.resume_file.path)
-        text = '\n'.join(
-            page.extract_text() or ''
-            for page in reader.pages
-        ).strip()
+        with resume.resume_file.open('rb') as pdf_file:
+            with resume.resume_file.open('rb') as pdf_file:
+                reader = PdfReader(pdf_file)
+                text = '\n'.join(
+                    page.extract_text() or ''
+                    for page in reader.pages
+                ).strip()
 
         if not text:
             return Response(
@@ -240,11 +242,13 @@ def analyze_resume(request):
         )
 
     try:
-        reader = PdfReader(resume.resume_file.path)
-        extracted_text = '\n'.join(
-            page.extract_text() or ''
-            for page in reader.pages
-        ).strip()
+        with resume.resume_file.open('rb') as pdf_file:
+            reader = PdfReader(pdf_file)
+            extracted_text = '\n'.join(
+                page.extract_text() or ''
+                for page in reader.pages
+            ).strip()
+            
     except Exception:
         return Response(
             {'error': 'Could not read this PDF file.'},
@@ -416,11 +420,13 @@ def match_jobs_to_resume(request):
         )
 
     try:
-        reader = PdfReader(resume.resume_file.path)
-        resume_text = '\n'.join(
-            page.extract_text() or ''
-            for page in reader.pages
-        ).strip()
+        with resume.resume_file.open('rb') as pdf_file:
+            reader = PdfReader(pdf_file)
+            resume_text = '\n'.join(
+                page.extract_text() or ''
+                for page in reader.pages
+            ).strip()
+            
     except Exception:
         return Response(
             {'error': 'Could not read this PDF file.'},
