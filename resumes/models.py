@@ -1,7 +1,7 @@
 
 from django.conf import settings
 from django.db import models
-
+from cloudinary_storage.storage import RawMediaCloudinaryStorage
 
 class Resume(models.Model):
     user = models.ForeignKey(
@@ -16,7 +16,8 @@ class Resume(models.Model):
     )
 
     resume_file = models.FileField(
-        upload_to='resumes/'
+    upload_to='resumes/',
+    storage=RawMediaCloudinaryStorage()
     )
 
     uploaded_at = models.DateTimeField(
