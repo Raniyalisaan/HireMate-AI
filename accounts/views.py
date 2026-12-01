@@ -16,6 +16,9 @@ from django.utils.encoding import force_bytes, force_str
 from .models import Profile
 from .serializers import RegisterSerializer, ProfileSerializer
 
+import requests
+
+
 User = get_user_model()
 
 
@@ -53,22 +56,39 @@ def forgot_password(request):
         token = default_token_generator.make_token(user)
 
         reset_link = (
-            f"http://localhost:5173/reset-password/{uid}/{token}/"
+            f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}/"
         )
 
-        send_mail(
-            subject='HireMate AI - Password Reset',
-            message=f'Click this link to reset your password:\n\n{reset_link}',
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
-            fail_silently=False,
-        )
-    print("CLEAN PASSWORD RESET LINK:", reset_link)
-    
+        try:
+            response = requests.post(
+                'https://api.resend.com/emails',
+                headers={
+                    'Authorization': f'Bearer {settings.RESEND_API_KEY}',
+                    'Content-Type': 'application/json',
+                },
+                json={
+                    'from': settings.DEFAULT_FROM_EMAIL,
+                    'to': [user.email],
+                    'subject': 'HireMate AI - Password Reset',
+                    'text': (
+                        'Click the link below to reset your password:\n\n'
+                        f'{reset_link}'
+                    ),
+                },
+                timeout=15
+            )
+
+            response.raise_for_status()
+
+        except requests.RequestException:
+            return Response(
+                {'message': 'Unable to send reset email. Please try again later.'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
     return Response({
         'message': 'If the email is registered, a password reset link has been sent.'
     })
-
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
