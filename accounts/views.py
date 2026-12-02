@@ -58,37 +58,24 @@ def forgot_password(request):
         reset_link = (
             f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}/"
         )
+    try:
+     send_mail(
+        subject='HireMate AI - Password Reset',
+        message=(
+            'Click the link below to reset your password:\n\n'
+            f'{reset_link}'
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[user.email],
+        fail_silently=False,
+    )
 
-        try:
-            response = requests.post(
-                'https://api.resend.com/emails',
-                headers={
-                    'Authorization': f'Bearer {settings.RESEND_API_KEY}',
-                    'Content-Type': 'application/json',
-                },
-                json={
-                    'from': settings.DEFAULT_FROM_EMAIL,
-                    'to': [user.email],
-                    'subject': 'HireMate AI - Password Reset',
-                    'text': (
-                        'Click the link below to reset your password:\n\n'
-                        f'{reset_link}'
-                    ),
-                },
-                timeout=15
-            )
-
-            response.raise_for_status()
-
-        except requests.RequestException:
-            return Response(
-                {'message': 'Unable to send reset email. Please try again later.'},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
-
-    return Response({
-        'message': 'If the email is registered, a password reset link has been sent.'
-    })
+    except Exception:
+     return Response(
+        {'message': 'Unable to send reset email. Please try again later.'},
+        status=status.HTTP_500_INTERNAL_SERVER_ERROR
+    )
+   
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
