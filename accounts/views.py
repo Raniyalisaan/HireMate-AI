@@ -1,7 +1,7 @@
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
-from django.core.mail import send_mail
+
 from django.urls import reverse
 from django.conf import settings
 
@@ -15,12 +15,46 @@ from django.utils.encoding import force_bytes, force_str
 
 from .models import Profile
 from .serializers import RegisterSerializer, ProfileSerializer
+import base64
+import os
 
-import requests
+from email.mime.text import MIMEText
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+
 
 
 User = get_user_model()
+def send_gmail_api_email(recipient, subject, message):
+    credentials = Credentials(
+        token=None,
+        refresh_token=os.getenv('GMAIL_REFRESH_TOKEN'),
+        token_uri='https://oauth2.googleapis.com/token',
+        client_id=os.getenv('GMAIL_CLIENT_ID'),
+        client_secret=os.getenv('GMAIL_CLIENT_SECRET'),
+        scopes=['https://www.googleapis.com/auth/gmail.send']
+    )
 
+    service = build(
+        'gmail',
+        'v1',
+        credentials=credentials,
+        cache_discovery=False
+    )
+
+    email_message = MIMEText(message)
+    email_message['to'] = recipient
+    email_message['from'] = os.getenv('GMAIL_SENDER_EMAIL')
+    email_message['subject'] = subject
+
+    encoded_message = base64.urlsafe_b64encode(
+        email_message.as_bytes()
+    ).decode()
+
+    service.users().messages().send(
+        userId='me',
+        body={'raw': encoded_message}
+    ).execute()
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
@@ -58,30 +92,32 @@ def forgot_password(request):
         reset_link = (
             f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}/"
         )
-    try:
-     send_mail(
-        subject='HireMate AI - Password Reset',
-        message=(
-            'Click the link below to reset your password:\n\n'
-            f'{reset_link}'
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
-        fail_silently=False,
-    )
 
-    # except Exception:
-    #  return Response(
-    #     {'message': 'Unable to send reset email. Please try again later.'},
-    #     status=status.HTTP_500_INTERNAL_SERVER_ERROR
-    # )
-    except Exception as error:
-     print("EMAIL SENDING ERROR:", repr(error), flush=True)
+        message = (
+            'Click the link below to reset your HireMate AI password:\n\n'
+            f'{reset_link}\n\n'
+            'If you did not request this, please ignore this email.'
+        )
 
-    return Response(
-        {'message': 'Unable to send reset email. Please try again later.'},
-        status=status.HTTP_500_INTERNAL_SERVER_ERROR
-    )
+        try:
+            send_gmail_api_email(
+                recipient=user.email,
+                subject='HireMate AI - Password Reset',
+                message=message
+            )
+
+        except Exception as error:
+            print("GMAIL API ERROR:", repr(error), flush=True)
+
+            return Response(
+                {'message': 'Unable to send reset email. Please try again later.'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    return Response({
+        'message': 'If an account exists with this email, a password reset link has been sent.'
+    }, status=status.HTTP_200_OK)
+
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
