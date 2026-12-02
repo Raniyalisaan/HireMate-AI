@@ -182,6 +182,13 @@ function MockInterview() {
               >
                 {loading ? 'Generating Questions...' : 'Start Interview'}
               </button>
+
+              {loading && (
+                <p className="mock-loading-message">
+                  Please wait! Your interview questions are being generated.
+                  This may take a few moments.
+                </p>
+              )}
             </form>
           </section>
         )}

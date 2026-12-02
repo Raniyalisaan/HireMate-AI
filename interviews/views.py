@@ -1,6 +1,7 @@
 
 import json
 import os
+import time
 
 from django.utils import timezone
 from rest_framework import status
@@ -14,7 +15,49 @@ from .serializers import InterviewSessionSerializer
 
 import random
 
+def generate_ai_response_with_retry(client, prompt):
+    max_attempts = 3
 
+    for attempt in range(max_attempts):
+        try:
+            return client.interactions.create(
+                model="gemini-3.6-flash",
+                input=prompt,
+            )
+
+        except Exception as exc:
+            error_code = getattr(exc, "code", None)
+            error_text = str(exc).lower()
+
+            retryable = (
+                error_code in [429, 500, 502, 503, 504]
+                or any(
+                    code in error_text
+                    for code in [
+                        "429",
+                        "500",
+                        "502",
+                        "503",
+                        "504",
+                        "service_unavailable",
+                        "resource_exhausted",
+                    ]
+                )
+            )
+
+            if not retryable or attempt == max_attempts - 1:
+                raise
+
+            wait_time = 2 ** (attempt + 1)
+
+            print(
+                f"Gemini temporarily unavailable. "
+                f"Retrying in {wait_time} seconds "
+                f"(attempt {attempt + 2}/{max_attempts})",
+                flush=True,
+            )
+
+            time.sleep(wait_time)
 
 class StartInterviewView(APIView):
     permission_classes = [IsAuthenticated]
@@ -98,10 +141,7 @@ Requirements:
                     http_options={"timeout": 60000},
                 )
 
-                result = client.interactions.create(
-                    model="gemini-3.6-flash",
-                    input=prompt,
-                )
+                result = generate_ai_response_with_retry(client, prompt)
 
                 generated_questions = json.loads(
                     result.output_text
@@ -264,10 +304,7 @@ Rules:
                     http_options={"timeout": 60000},
                 )
 
-                result = client.interactions.create(
-                    model="gemini-3.6-flash",
-                    input=prompt,
-                )
+                result = generate_ai_response_with_retry(client, prompt)
 
                 evaluation = json.loads(result.output_text)
                 ai_score = evaluation.get("score")
