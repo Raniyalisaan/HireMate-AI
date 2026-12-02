@@ -70,12 +70,18 @@ def forgot_password(request):
         fail_silently=False,
     )
 
-    except Exception:
-     return Response(
+    # except Exception:
+    #  return Response(
+    #     {'message': 'Unable to send reset email. Please try again later.'},
+    #     status=status.HTTP_500_INTERNAL_SERVER_ERROR
+    # )
+    except Exception as error:
+     print("EMAIL SENDING ERROR:", repr(error), flush=True)
+
+    return Response(
         {'message': 'Unable to send reset email. Please try again later.'},
         status=status.HTTP_500_INTERNAL_SERVER_ERROR
     )
-   
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
