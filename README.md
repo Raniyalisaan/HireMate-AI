@@ -214,4 +214,42 @@ HireMate AI integrates Google Gemini to provide intelligent career assistance.
 
 ---
 
+## Application Screenshots
+
+### Home Page
+![Home Page](screenshots/home.png)
+![Job Seeker Home](screenshots/jobseeker-home.png)
+![Recruiter Home](screenshots/recruiter-home.png)
+
+### Authentication
+![Login](screenshots/login.png)
+![Register](screenshots/register.png)
+![Forgot Password](screenshots/forgot-password.png)
+
+### Job Seeker Features
+![Job Seeker Dashboard](screenshots/jobseeker-dashboard.png)
+![Resume Management](screenshots/resumes.png)
+![Resume Analysis](screenshots/resume-analysis.png)
+![AI Job Matching](screenshots/ai-jobmatching.png)
+![Job Listings](screenshots/job-list.png)
+![Applications](screenshots/applications.png)
+![Mock Interview](screenshots/mock-interview.png)
+
+### Recruiter Features
+![Recruiter Dashboard](screenshots/recruiter-dashboard.png)
+![Post Job](screenshots/post-job.png)
+![Posted Jobs](screenshots/posted-jobs.png)
+![Received Applications](screenshots/received-applications.png)
+
+### Additional Screens
+![Job Seeker Feature Cards](screenshots/jobseeker-featurecard.png)
+![Job Seeker Feature Cards 2](screenshots/jobseeker-featurecard%20(2).png)
+![Recruiter Feature Cards](screenshots/recruiter-featurecard.png)
+![Recruiter Feature Cards 2](screenshots/recruiter-featurecard.png)
+![Recruiter Home Page](screenshots/recruiter-homepg.png)
+![Job List](screenshots/job-list%20(2).png)
+![Logout](screenshots/logout.png)
+
+
 *HireMate AI – Connecting Talent with Opportunities through AI.*
+
